@@ -12,6 +12,17 @@ A touch input service for Unity on the Input System. The screen and areas of it 
 - Keyboard, gamepad and rebinding. Read the Input System directly for them.
 - Dispatching UI events. The UI system handles its own buttons. Pointer filters keep those presses out of gameplay.
 
+<a id="what-it-needs"></a>
+
+## Requirements
+
+- Unity 6000.3 or later, as declared in `package.json`.
+- The Services module, `com.angrykoala.services` 2.0.0, listed in the project's `manifest.json`.
+- The Input System, 1.20.1, named in `package.json`.
+- The UI Toolkit components use the built-in UI Toolkit module supplied through the Input System.
+- The optional uGUI filter needs `com.unity.ugui` 2.0.0 or later. The core input package does not install it.
+- Tests need `com.unity.test-framework`.
+
 ## Install
 
 Add the package to the project's `Packages/manifest.json`. The Services module must be listed too:
@@ -25,11 +36,13 @@ Unity does not resolve git dependencies between packages. Each AngryKoala module
 
 Set **Active Input Handling** to **Input System Package (New)** in the Player settings. The service reads the Input System only.
 
-Minimum Unity version: 6000.3 (from `package.json`). Developed and tested on Unity 6000.6.4f1.
-
-`package.json` declares the Services module at 2.0.0 and the Input System at 1.20.1. It does not declare UI Toolkit. The UI Toolkit components need the built-in UI Toolkit module, which the Input System package declares as its own dependency.
-
 **The namespace.** Inside any namespace under `AngryKoala`, the bare name `Input` means the `AngryKoala.Input` namespace, not Unity's old `Input` class. Code there that means the old class must write `UnityEngine.Input` in full.
+
+## Scene setup
+
+`InputService` is the component that implements `IInputService`. Put one in the scene. Its Inspector fields are **Gesture Settings** (optional) and **Areas**, the list of areas in order. Where two areas overlap, the earlier one gets the finger.
+
+For uGUI, put `UGUIPointerFilter` on the `EventSystem`. For UI Toolkit, see [Pointer filters](#pointer-filters).
 
 ## Public interface
 
@@ -197,8 +210,6 @@ public sealed class VirtualJoystickView : MonoBehaviour
 }
 ```
 
-`InputService` is the component that implements `IInputService`. Put one in the scene. Its Inspector fields are **Gesture Settings** (optional) and **Areas**, the list of areas in order. Where two areas overlap, the earlier one gets the finger.
-
 ## Example
 
 A player that moves with a joystick on the left half of the screen, and spawns something where the screen is tapped. The area is an `InputArea` asset with **Space** set to Safe Area, **Minimum** (0, 0), **Maximum** (0.5, 1) and **Joystick Mode** set to Floating. The service is in the scene with that area in its list.
@@ -333,25 +344,20 @@ public sealed class JoystickSettings : MonoBehaviour
 - Continuous values, such as `PrimaryTouch` and `Joystick`, are read from the surface. They are not events.
 - The tests assert that a frame with fingers down allocates nothing.
 
-**Logging**
+## Lifecycle
 
-- Problems are logged: a second `InputService` in a scene, a filter or a handler that throws. Routine messages are not logged.
-- A handler that throws does not stop the other handlers. When the handler is a method of a Unity object, the log entry points at that object.
-- A handler that is a method of a destroyed Unity object is not called. It is dropped from the event without a log entry. Unsubscribing in `OnDisable` or `OnDestroy` is still the rule.
+`InputService` registers in `Awake`. Enabling it starts Enhanced Touch support. Disabling it cancels tracked touches and releases its use of Enhanced Touch.
 
 **Update order and the Input System's update mode**
 
 - The service's `Update` runs before scripts with the default execution order (its order is -100). A script that reads `Joystick` or `PrimaryTouch` in its own `Update` sees this frame's values.
 - The service reads the touches once per `Update`. Keep the Input System's update mode at its default, Process Events In Dynamic Update. With events processed in Fixed Update, a release can be missed in a frame with two fixed steps, and the touch is then reported as cancelled.
 
-## What it needs
+## Errors
 
-- Unity 6000.3 or later.
-- The Services module, `com.angrykoala.services` 2.0.0, listed in the project's `manifest.json`.
-- The Input System, 1.20.1, named in `package.json`.
-- The UI Toolkit components need the UI Toolkit module, which comes with the Input System (see Install).
-- The optional uGUI filter needs `com.unity.ugui` 2.0.0 or later. The core input package does not install it.
-- Tests need `com.unity.test-framework`.
+- Problems are logged: a second `InputService` in a scene, a filter or a handler that throws. Routine messages are not logged.
+- A handler that throws does not stop the other handlers. When the handler is a method of a Unity object, the log entry points at that object.
+- A handler that is a method of a destroyed Unity object is not called. It is dropped from the event without a log entry. Unsubscribing in `OnDisable` or `OnDestroy` is still the rule.
 
 ## Pointer filters
 
@@ -476,3 +482,7 @@ Open it from **Angry Koala > Input > Input Inspector**. It shows each surface wi
 ## Demo
 
 The demo is in `Assets/Demo`, outside the package. Open `Assets/Demo/Scenes/DemoScene.unity`. `DemoPlayer` moves with the joystick of the move area. `DemoSpawner` spawns on a tap on the screen. `DemoGestures` handles swipes and pinches on the screen. `DemoHud` is a UI Toolkit screen that shows the last gesture of each surface, has a toggle that blocks the input, and has a **Clear cubes** button, whose taps are meant to stay off the spawner. It also has **Fixed**, **Floating** and **Following** buttons that set the joystick mode of the move area at runtime, with the selected mode highlighted, and a "Joystick: <mode>" line in its status text.
+
+## Verified platforms
+
+The Game Development Template uses this package in the Unity 6000.6.4f1 Editor. Device behavior is unverified.
