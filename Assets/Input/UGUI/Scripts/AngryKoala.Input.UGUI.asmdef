@@ -1,0 +1,26 @@
+{
+    "name": "AngryKoala.Input.UGUI",
+    "rootNamespace": "AngryKoala.Input",
+    "references": [
+        "AngryKoala.Input",
+        "AngryKoala.Services",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "ANGRY_KOALA_UGUI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "2.0.0",
+            "define": "ANGRY_KOALA_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

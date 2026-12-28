@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-12-28
+
+### Added
+
+- Optional `UGUIPointerFilter` for projects using uGUI. It keeps presses on raycastable graphics out of gameplay and follows the registered input service across scene changes.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

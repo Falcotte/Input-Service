@@ -1,0 +1,32 @@
+{
+    "name": "AngryKoala.Input.UGUI.Tests.Runtime",
+    "rootNamespace": "AngryKoala.Input.Tests",
+    "references": [
+        "AngryKoala.Input",
+        "AngryKoala.Input.UGUI",
+        "AngryKoala.Input.Testing",
+        "AngryKoala.Services",
+        "UnityEngine.UI",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "ANGRY_KOALA_UGUI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "2.0.0",
+            "define": "ANGRY_KOALA_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

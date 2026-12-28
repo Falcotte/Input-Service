@@ -1,6 +1,6 @@
 # Angry Koala Input
 
-A touch input service for Unity on the Input System. The screen and areas of it are surfaces, and each surface reports taps, holds, drags, swipes and pinches. An area can also drive a virtual joystick. A finger belongs to one surface for the whole press, so a button drawn on top of an area takes its touches and the game never sees them. The module has no dependency on any UI system. Scripted touches let a Play Mode test press real buttons. The module depends on the Services module to find the service.
+A touch input service for Unity on the Input System. The screen and areas of it are surfaces, and each surface reports taps, holds, drags, swipes and pinches. An area can also drive a virtual joystick. A finger belongs to one surface for the whole press, so a button drawn on top of an area takes its touches and the game never sees them. The core assembly has no dependency on any UI system. Scripted touches let a Play Mode test press real buttons. The module depends on the Services module to find the service.
 
 **Use it for**
 
@@ -9,16 +9,16 @@ A touch input service for Unity on the Input System. The screen and areas of it 
 
 **Do not use it for**
 
-- Keyboard, gamepad and rebinding. These are not in 1.0.0. Read the Input System directly for them.
-- Work that needs a UI system to tell the service which touches are its own. The module asks registered pointer filters, and the UI Toolkit filter is included (see below).
+- Keyboard, gamepad and rebinding. Read the Input System directly for them.
+- Dispatching UI events. The UI system handles its own buttons. Pointer filters keep those presses out of gameplay.
 
 ## Install
 
 Add the package to the project's `Packages/manifest.json`. The Services module must be listed too:
 
 ```json
-"com.angrykoala.input": "https://github.com/Falcotte/Input-Service.git?path=/Assets/Input#v1.0.0",
-"com.angrykoala.services": "https://github.com/Falcotte/Service-Locator.git?path=/Assets/Services#v2.0.0"
+"com.angrykoala.input": "https://github.com/Falcotte/Input-Service.git?path=/Assets/Input#v1.1.0",
+"com.angrykoala.services": "https://github.com/Falcotte/Service-Locator.git?path=/Assets/Services#v2.0.1"
 ```
 
 Unity does not resolve git dependencies between packages. Each AngryKoala module must be listed in the project's own `manifest.json`.
@@ -175,6 +175,9 @@ public sealed class GestureSettings : ScriptableObject
     public SwipeTiming SwipeTiming { get; }      // WhenCrossed
     public float FallbackDpi { get; }            // 160, used when the screen reports no DPI. Zero or less means 160.
 }
+
+// Optional with uGUI. Put it beside the EventSystem.
+public sealed class UGUIPointerFilter : MonoBehaviour, IPointerFilter
 
 // Adds a filter for Unity UI Toolkit. Put it beside a UIDocument.
 public sealed class UIDocumentPointerFilter : MonoBehaviour, IPointerFilter
@@ -347,9 +350,20 @@ public sealed class JoystickSettings : MonoBehaviour
 - The Services module, `com.angrykoala.services` 2.0.0, listed in the project's `manifest.json`.
 - The Input System, 1.20.1, named in `package.json`.
 - The UI Toolkit components need the UI Toolkit module, which comes with the Input System (see Install).
+- The optional uGUI filter needs `com.unity.ugui` 2.0.0 or later. The core input package does not install it.
 - Tests need `com.unity.test-framework`.
 
-## Pointer filters and UI Toolkit
+## Pointer filters
+
+### uGUI
+
+`UGUIPointerFilter` is available from version 1.1.0.
+
+Add `UGUIPointerFilter` to the GameObject with the `EventSystem`. Use a `GraphicRaycaster` on the canvas and enable **Raycast Target** only on graphics that should take a press. Turn it off on decoration and empty backgrounds. Replace any previous game-owned uGUI filter when adding this component. Scripts that reference the component need the `AngryKoala.Input.UGUI` assembly.
+
+The filter checks the press position once, so dragging across a control keeps the original owner. Other fingers can still drive a joystick. Disabling the filter detaches it. While enabled it follows a replacement input service across scene changes. Physics raycasts alone do not claim a press.
+
+### UI Toolkit
 
 A UI Toolkit screen takes the touches on its buttons through `UIDocumentPointerFilter`. Put it on the same GameObject as the `UIDocument`. It registers with the service when the service is there, and answers from what the panel has under the finger. If the service is destroyed and another one registers, for example after a scene reload, the filter and the joystick view move to the new one.
 
@@ -399,7 +413,7 @@ The source is any object. Use the object that opened the block, so that two plac
 
 ## Tests
 
-The module has Edit Mode tests in `Assets/Input/Tests/Editor` for the gesture logic, which work on samples and times and need no scene. They are grouped by subject: `Areas`, `Events`, `Gestures`, `Joystick`, `Surfaces` and `Utilities`. It has Play Mode tests in `Assets/Input/Tests/Runtime` for the service, grouped as `Areas`, `Gestures`, `Service`, `Touches` and `Utilities`, with `ScriptedTouchTests` at the root, and in `Assets/Input/UIToolkit/Tests/Runtime` for the UI Toolkit components. Run them from the Test Runner.
+The module has Edit Mode tests in `Assets/Input/Tests/Editor` for the gesture logic, which work on samples and times and need no scene. They are grouped by subject: `Areas`, `Events`, `Gestures`, `Joystick`, `Surfaces` and `Utilities`. It has Play Mode tests in `Assets/Input/Tests/Runtime` for the service, grouped as `Areas`, `Gestures`, `Service`, `Touches` and `Utilities`, with `ScriptedTouchTests` at the root, and in `Assets/Input/UIToolkit/Tests/Runtime` for the UI Toolkit components. With uGUI installed, `Assets/Input/UGUI/Tests/Runtime` also covers graphic hits, decoration, service replacement and simultaneous joystick input. Run them from the Test Runner.
 
 ### Scripted touches
 

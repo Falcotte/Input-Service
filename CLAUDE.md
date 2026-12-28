@@ -10,17 +10,18 @@ Work happens on the `development` branch. `main` is the release branch.
 
 To run the editor inspection tool: **Angry Koala > Input > Input Inspector** (Play Mode only).
 
-Tests live in three places:
+Tests live in four places:
 
 - `Assets/Input/Tests/Editor`: Edit Mode tests of the gesture logic (`InputSurface`), grouped into `Areas`, `Events`, `Gestures`, `Joystick`, `Surfaces` and `Utilities`.
 - `Assets/Input/Tests/Runtime`: Play Mode tests of the service, through `ScriptedTouch`, grouped into `Areas`, `Gestures`, `Service`, `Touches` and `Utilities`. `ScriptedTouchTests.cs` sits at the root.
 - `Assets/Input/UIToolkit/Tests/Runtime`: Play Mode tests of the UI Toolkit components.
+- `Assets/Input/UGUI/Tests/Runtime`: Play Mode tests of the uGUI filter in projects with `com.unity.ugui` 2.0.0 or later.
 
 Run them from the Test Runner.
 
 ## Repository Layout
 
-- `Assets/Input/` is the package. It holds `package.json` (`com.angrykoala.input`, version 1.0.0), the runtime code in `Scripts/`, the Editor code in `Scripts/Editor/`, the UI Toolkit components in `UIToolkit/Scripts/` (their Editor code in `UIToolkit/Scripts/Editor/`), the test tool in `Testing/Scripts/`, and the tests in `Tests/`. Consumers install it from git with `?path=/Assets/Input#<tag>`.
+- `Assets/Input/` is the package. It holds `package.json` (`com.angrykoala.input`, version 1.0.0), the runtime code in `Scripts/`, the Editor code in `Scripts/Editor/`, the UI Toolkit components in `UIToolkit/Scripts/` (their Editor code in `UIToolkit/Scripts/Editor/`), the optional uGUI filter in `UGUI/Scripts/`, the test tool in `Testing/Scripts/`, and the tests in `Tests/`. Consumers install it from git with `?path=/Assets/Input#<tag>`.
 - Inside `Scripts/`, the types are grouped into `Surfaces/`, `Areas/`, `Gestures/`, `Joystick/` and `Events/`. `InputService`, `IInputService`, `IPointerFilter` and `AssemblyInfo.cs` stay at the root. Namespaces did not change with the folders.
 - `Assets/Demo/` is the demo scene, its scripts, materials and UI. It is outside the package and is not distributed with it.
 - `Packages/manifest.json` lists `com.angrykoala.services` from git, plus the Unity packages the project uses. The Input System is listed there too.
@@ -39,6 +40,7 @@ The package lives entirely under `Assets/Input/`. Its namespace is `AngryKoala.I
 - `AngryKoala.Input`: runtime code in `Scripts/`. References `AngryKoala.Services` and the Input System. It names no UI system.
 - `AngryKoala.Input.Editor`: `Scripts/Editor/`, Editor only. The Input Inspector.
 - `AngryKoala.Input.UIToolkit`: `UIToolkit/Scripts/`. `UIDocumentPointerFilter` and `VirtualJoystickView`.
+- `AngryKoala.Input.UGUI`: `UGUI/Scripts/`. `UGUIPointerFilter` sits beside the `EventSystem`. This assembly and `AngryKoala.Input.UGUI.Tests.Runtime` are gated by a version define for `com.unity.ugui` 2.0.0 or later.
 - `AngryKoala.Input.Testing`: `Testing/Scripts/`. `ScriptedTouch`. Its define constraint is `UNITY_INCLUDE_TESTS || UNITY_EDITOR`, so it compiles in the Editor without `testables` and stays out of player builds. It is not auto-referenced, so a test assembly must list it.
 - `AngryKoala.Input.Tests.Editor`: `Tests/Editor/`, Edit Mode tests.
 - `AngryKoala.Input.Tests.Runtime`: `Tests/Runtime/`, Play Mode tests. Uses `UNITY_INCLUDE_TESTS` as a define constraint and `overrideReferences`.
@@ -94,7 +96,7 @@ The mode is `InputSurface.JoystickMode`. Its getter returns `_overrideJoystickMo
 ## Conventions and gotchas
 
 - **The namespace hazard.** Inside any namespace under `AngryKoala`, the bare name `Input` resolves to the `AngryKoala.Input` namespace, not `UnityEngine.Input`. Write `UnityEngine.Input` in full where the legacy class is meant. The Input System's `UnityEngine.InputSystem` is not affected.
-- **Services 2.0 resolution.** Resolve `IInputService` in `Start` or later, or use `ServiceLocator.WhenRegistered`. The UI Toolkit components do neither: while enabled they follow `ServiceLocator.OnServiceRegistered` and `OnServiceDeregistered`, after one `TryGet` in `OnEnable`, so they also move to a replacement service. The service registers in `Awake`, and its execution order is -100 (`InputService.ExecutionOrder`), so its `Awake` and `Update` run before default-order scripts. A second `InputService` in a scene logs an error and disables itself.
+- **Services 2.0 resolution.** Resolve `IInputService` in `Start` or later, or use `ServiceLocator.WhenRegistered`. The UI Toolkit components and the uGUI filter do neither: while enabled they follow `ServiceLocator.OnServiceRegistered` and `OnServiceDeregistered`, after one `TryGet` in `OnEnable`, so they also move to a replacement service. The service registers in `Awake`, and its execution order is -100 (`InputService.ExecutionOrder`), so its `Awake` and `Update` run before default-order scripts. A second `InputService` in a scene logs an error and disables itself.
 - **Pointer filter ordering.** A filter is asked once per finger, when it goes down. A filter that takes a position makes its finger ignored for the whole press.
 - **UI Toolkit picking.** An empty `UIDocument` root is not picked. A full-screen layout element is picked, so it takes every touch, unless its picking mode is ignore. Set `picking-mode: ignore` in the USS of such an element.
 - **Blocking.** `Block` cancels the touches in progress and ignores their fingers until they lift. Each source is counted once, and `Unblock` removes the source passed in.
