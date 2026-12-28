@@ -9,7 +9,7 @@ A touch input service for Unity on the Input System. The screen and areas of it 
 
 **Do not use it for**
 
-- Keyboard, gamepad and rebinding. These are not in 1.0.0. Read the Input System directly for them.
+- Keyboard, gamepad and rebinding. Read the Input System directly for them.
 - Dispatching UI events. The UI system handles its own buttons. Pointer filters keep those presses out of gameplay.
 
 ## Install
@@ -17,8 +17,8 @@ A touch input service for Unity on the Input System. The screen and areas of it 
 Add the package to the project's `Packages/manifest.json`. The Services module must be listed too:
 
 ```json
-"com.angrykoala.input": "https://github.com/Falcotte/Input-Service.git?path=/Assets/Input#v1.0.0",
-"com.angrykoala.services": "https://github.com/Falcotte/Service-Locator.git?path=/Assets/Services#v2.0.0"
+"com.angrykoala.input": "https://github.com/Falcotte/Input-Service.git?path=/Assets/Input#v1.1.0",
+"com.angrykoala.services": "https://github.com/Falcotte/Service-Locator.git?path=/Assets/Services#v2.0.1"
 ```
 
 Unity does not resolve git dependencies between packages. Each AngryKoala module must be listed in the project's own `manifest.json`.
@@ -357,7 +357,7 @@ public sealed class JoystickSettings : MonoBehaviour
 
 ### uGUI
 
-`UGUIPointerFilter` is available on `development`. The `v1.0.0` install example predates this component.
+`UGUIPointerFilter` is available from version 1.1.0.
 
 Add `UGUIPointerFilter` to the GameObject with the `EventSystem`. Use a `GraphicRaycaster` on the canvas and enable **Raycast Target** only on graphics that should take a press. Turn it off on decoration and empty backgrounds. Replace any previous game-owned uGUI filter when adding this component. Scripts that reference the component need the `AngryKoala.Input.UGUI` assembly.
 
