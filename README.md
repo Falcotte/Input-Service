@@ -357,6 +357,8 @@ public sealed class JoystickSettings : MonoBehaviour
 
 ### uGUI
 
+`UGUIPointerFilter` is available on `development`. The `v1.0.0` install example predates this component.
+
 Add `UGUIPointerFilter` to the GameObject with the `EventSystem`. Use a `GraphicRaycaster` on the canvas and enable **Raycast Target** only on graphics that should take a press. Turn it off on decoration and empty backgrounds. Replace any previous game-owned uGUI filter when adding this component. Scripts that reference the component need the `AngryKoala.Input.UGUI` assembly.
 
 The filter checks the press position once, so dragging across a control keeps the original owner. Other fingers can still drive a joystick. Disabling the filter detaches it. While enabled it follows a replacement input service across scene changes. Physics raycasts alone do not claim a press.

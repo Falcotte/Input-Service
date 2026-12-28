@@ -1,4 +1,5 @@
 using System.Collections;
+using AngryKoala.Services;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -122,6 +123,47 @@ namespace AngryKoala.Input.Tests
             Assert.That(originalPresses, Is.EqualTo(1));
             Assert.That(replacementPresses, Is.Zero);
 
+            yield return _touch.Tap(BesideGraphic);
+            Assert.That(replacementPresses, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator Registration_FollowsReplacementMadeByAnEarlierListener()
+        {
+            var original = CreateChild("Original").AddComponent<InputService>();
+            original.Deregister();
+            InputService replacement = null;
+            void ReplaceService(System.Type type, IService service)
+            {
+                if (ReferenceEquals(service, original))
+                {
+                    original.Deregister();
+                    replacement = CreateChild("Replacement").AddComponent<InputService>();
+                }
+            }
+
+            _filter.enabled = false;
+            ServiceLocator.OnServiceRegistered += ReplaceService;
+            try
+            {
+                _filter.enabled = true;
+                original.Register();
+            }
+            finally
+            {
+                ServiceLocator.OnServiceRegistered -= ReplaceService;
+            }
+
+            Assert.That(replacement, Is.Not.Null);
+            int originalPresses = 0;
+            int replacementPresses = 0;
+            original.Screen.OnTouchBegan += _ => originalPresses++;
+            replacement.Screen.OnTouchBegan += _ => replacementPresses++;
+            yield return null;
+
+            yield return _touch.Tap(OverGraphic);
+            Assert.That(originalPresses, Is.EqualTo(1));
+            Assert.That(replacementPresses, Is.Zero);
             yield return _touch.Tap(BesideGraphic);
             Assert.That(replacementPresses, Is.EqualTo(1));
         }

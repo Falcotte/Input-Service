@@ -25,25 +25,28 @@ namespace AngryKoala.Input
 
         private void OnEnable()
         {
-            ServiceLocator.OnServiceRegistered += HandleServiceRegistered;
-            ServiceLocator.OnServiceDeregistered += HandleServiceDeregistered;
-
-            if (ServiceLocator.TryGet<IInputService>(out var service))
-            {
-                Attach(service);
-            }
+            ServiceLocator.OnServiceRegistered += HandleServiceChanged;
+            ServiceLocator.OnServiceDeregistered += HandleServiceChanged;
+            Refresh();
         }
 
         private void OnDisable()
         {
-            ServiceLocator.OnServiceRegistered -= HandleServiceRegistered;
-            ServiceLocator.OnServiceDeregistered -= HandleServiceDeregistered;
+            ServiceLocator.OnServiceRegistered -= HandleServiceChanged;
+            ServiceLocator.OnServiceDeregistered -= HandleServiceChanged;
 
             Detach();
         }
 
-        private void Attach(IInputService service)
+        private void Refresh()
         {
+            if (!this || !isActiveAndEnabled)
+            {
+                return;
+            }
+
+            // An earlier listener may already have replaced the service during this notification.
+            ServiceLocator.TryGet<IInputService>(out var service);
             if (ReferenceEquals(_registeredService, service))
             {
                 return;
@@ -51,7 +54,7 @@ namespace AngryKoala.Input
 
             Detach();
             _registeredService = service;
-            service.AddPointerFilter(this);
+            service?.AddPointerFilter(this);
         }
 
         private void Detach()
@@ -89,19 +92,11 @@ namespace AngryKoala.Input
             return false;
         }
 
-        private void HandleServiceRegistered(Type type, IService service)
+        private void HandleServiceChanged(Type type, IService service)
         {
-            if (type == typeof(IInputService) && service is IInputService inputService)
+            if (type == typeof(IInputService))
             {
-                Attach(inputService);
-            }
-        }
-
-        private void HandleServiceDeregistered(Type type, IService service)
-        {
-            if (type == typeof(IInputService) && ReferenceEquals(_registeredService, service))
-            {
-                Detach();
+                Refresh();
             }
         }
     }
